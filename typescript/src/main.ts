@@ -1,20 +1,23 @@
-import {
-  generateText,
-  generateTextWithChatCompletions,
-} from "./openaiClient";
+import { generateText } from "./openaiClient";
+import { estimateCost } from "./costs";
 
 async function main() {
-  const prompt = "Quiero lanzar un workshop de IA para developers.";
+  const result = await generateText(
+    "Genera una campana corta para un evento de IA."
+  );
 
-  // Forma moderna: Responses API (instructions + input -> output_text)
-  const modern = await generateText(prompt);
-  console.log("== Responses API ==");
-  console.log(modern.text);
+  const usage = result.usage;
 
-  // Forma heredada: Chat Completions (messages -> choices[0].message.content)
-  const legacy = await generateTextWithChatCompletions(prompt);
-  console.log("\n== Chat Completions (heredado) ==");
-  console.log(legacy);
+  console.log(result.text);
+  console.log(usage);
+
+  // Ajustar los nombres exactos segun el objeto usage vigente del SDK.
+  const cost = estimateCost(
+    usage?.input_tokens ?? 0,
+    usage?.output_tokens ?? 0
+  );
+
+  console.log(`Costo aproximado: $${cost.toFixed(6)}`);
 }
 
 main();

@@ -1,16 +1,17 @@
-from app.openai_client import (
-    generate_text,
-    generate_text_with_chat_completions,
+from app.openai_client import generate_text
+from app.costs import estimate_cost
+
+result = generate_text("Genera una campana corta para un evento de IA.")
+
+usage = result["usage"]
+
+print(result["text"])
+print(usage)
+
+# Ajustar los nombres exactos segun el objeto usage vigente del SDK.
+cost = estimate_cost(
+    input_tokens=usage.input_tokens,
+    output_tokens=usage.output_tokens,
 )
 
-prompt = "Quiero lanzar un workshop de IA para developers."
-
-# Forma moderna: Responses API (instructions + input -> output_text)
-modern = generate_text(prompt)
-print("== Responses API ==")
-print(modern["text"])
-
-# Forma heredada: Chat Completions (messages -> choices[0].message.content)
-legacy = generate_text_with_chat_completions(prompt)
-print("\n== Chat Completions (heredado) ==")
-print(legacy)
+print(f"Costo aproximado: ${cost:.6f}")
