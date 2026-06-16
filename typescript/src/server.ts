@@ -1,15 +1,19 @@
 import express from "express";
+import multer from "multer";
 
 import {
   generateText,
   generateBrief,
   generateStructuredBrief,
   generateContentPiece,
+  analyzeReferenceImage,
 } from "./openaiClient";
 
 const app = express();
 // Permite leer datos de formularios (application/x-www-form-urlencoded).
 app.use(express.urlencoded({ extended: true }));
+// Guarda los archivos subidos en memoria para leerlos como buffer.
+const upload = multer({ storage: multer.memoryStorage() });
 
 app.get("/", (_req, res) => {
   res.send(`
@@ -36,6 +40,13 @@ app.get("/", (_req, res) => {
           <input name="channel" value="LinkedIn" />
           <br />
           <button type="submit">Generar contenido</button>
+        </form>
+
+        <h2>Analizar imagen de referencia</h2>
+        <form method="post" action="/analyze-image" enctype="multipart/form-data">
+          <input type="file" name="file" />
+          <br />
+          <button type="submit">Analizar imagen</button>
         </form>
       </body>
     </html>
@@ -93,6 +104,22 @@ app.post("/content", async (req, res) => {
       </body>
     </html>
   `);
+});
+
+app.post("/analyze-image", upload.single("file"), async (req, res) => {
+  const file = req.file;
+  if (!file) {
+    res.status(400).json({ error: "No se recibio ninguna imagen." });
+    return;
+  }
+
+  // Leemos el archivo (buffer en memoria) y lo convertimos a base64.
+  const imageBase64 = file.buffer.toString("base64");
+
+  // Lo enviamos como input multimodal y devolvemos el analisis en texto.
+  const analysis = await analyzeReferenceImage(imageBase64, file.mimetype);
+
+  res.json({ analysis });
 });
 
 const port = Number(process.env.PORT ?? 8000);

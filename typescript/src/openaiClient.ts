@@ -103,3 +103,36 @@ export async function generateContentPiece(
 
   return response.output_parsed;
 }
+
+// Analiza una imagen de referencia (input multimodal: texto + imagen).
+export async function analyzeReferenceImage(
+  imageBase64: string,
+  contentType: string
+) {
+  const response = await client.responses.create({
+    model: "gpt-5.4",
+    instructions: `
+      Analiza esta imagen como referencia visual para una campana.
+      Describe estilo, elementos importantes, colores, tono visual y posibles usos.
+      Responde en espanol.
+    `,
+    input: [
+      {
+        role: "user",
+        content: [
+          {
+            type: "input_text",
+            text: "Analiza esta imagen para una campana de contenido.",
+          },
+          {
+            type: "input_image",
+            image_url: `data:${contentType};base64,${imageBase64}`,
+            detail: "auto",
+          },
+        ],
+      },
+    ],
+  });
+
+  return response.output_text;
+}
