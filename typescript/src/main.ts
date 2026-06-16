@@ -1,23 +1,13 @@
-import { generateText } from "./openaiClient";
-import { estimateCost } from "./costs";
+import { generateStructuredBrief } from "./openaiClient";
 
 async function main() {
-  const result = await generateText(
-    "Genera una campana corta para un evento de IA."
+  // Ahora el brief tiene estructura confiable (no solo texto libre).
+  const brief = await generateStructuredBrief(
+    "Quiero lanzar un workshop de IA en Bogota."
   );
 
-  const usage = result.usage;
-
-  console.log(result.text);
-  console.log(usage);
-
-  // Ajustar los nombres exactos segun el objeto usage vigente del SDK.
-  const cost = estimateCost(
-    usage?.input_tokens ?? 0,
-    usage?.output_tokens ?? 0
-  );
-
-  console.log(`Costo aproximado: $${cost.toFixed(6)}`);
+  console.log(brief?.title);
+  console.log(brief?.channels);
 }
 
 main();

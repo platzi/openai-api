@@ -3,6 +3,8 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from app.models import CampaignBrief
+
 load_dotenv()
 
 # Un unico cliente reutilizable para todo el proyecto.
@@ -64,3 +66,20 @@ def generate_brief(idea: str) -> str:
     )
 
     return response.output_text
+
+
+def generate_structured_brief(idea: str) -> CampaignBrief:
+    """Convierte la idea en un brief estructurado y validado con Pydantic."""
+    response = client.responses.parse(
+        model="gpt-5.4",
+        instructions="""
+        Convierte la idea del usuario en un brief de campana.
+        Responde siempre en espanol.
+        """,
+        input=idea,
+        # text_format define el schema esperado (Structured Outputs).
+        text_format=CampaignBrief,
+    )
+
+    # output_parsed entrega un objeto CampaignBrief listo para usar.
+    return response.output_parsed

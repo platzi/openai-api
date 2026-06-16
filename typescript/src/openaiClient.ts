@@ -1,5 +1,8 @@
 import "dotenv/config";
 import OpenAI from "openai";
+import { zodTextFormat } from "openai/helpers/zod";
+
+import { CampaignBrief } from "./models";
 
 // Un unico cliente reutilizable para todo el proyecto.
 export const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -57,4 +60,21 @@ export async function generateBrief(idea: string) {
   });
 
   return response.output_text;
+}
+
+// Convierte la idea en un brief estructurado y validado con Zod.
+export async function generateStructuredBrief(idea: string) {
+  const response = await client.responses.parse({
+    model: "gpt-5.4",
+    instructions: `
+      Convierte la idea del usuario en un brief de campana.
+      Responde siempre en espanol.
+    `,
+    input: idea,
+    // text.format define el schema esperado (Structured Outputs).
+    text: { format: zodTextFormat(CampaignBrief, "campaign_brief") },
+  });
+
+  // output_parsed entrega un objeto tipado listo para usar.
+  return response.output_parsed;
 }
