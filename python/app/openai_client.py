@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from app.models import CampaignBrief
+from app.models import CampaignBrief, ContentPiece
 
 load_dotenv()
 
@@ -82,4 +82,26 @@ def generate_structured_brief(idea: str) -> CampaignBrief:
     )
 
     # output_parsed entrega un objeto CampaignBrief listo para usar.
+    return response.output_parsed
+
+
+def generate_content_piece(brief: CampaignBrief, channel: str) -> ContentPiece:
+    """Genera una pieza de contenido adaptada a un canal, a partir del brief."""
+    response = client.responses.parse(
+        model="gpt-5.4",
+        instructions="""
+        Genera una pieza de contenido lista para publicar.
+        Respeta el brief, el canal, el tono y la audiencia.
+        Responde en espanol.
+        """,
+        input=f"""
+        Brief:
+        {brief.model_dump()}
+
+        Canal:
+        {channel}
+        """,
+        text_format=ContentPiece,
+    )
+
     return response.output_parsed

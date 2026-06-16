@@ -11,3 +11,13 @@ export const CampaignBrief = z.object({
 });
 
 export type CampaignBrief = z.infer<typeof CampaignBrief>;
+
+// Una pieza de contenido lista para publicar en un canal.
+export const ContentPiece = z.object({
+  channel: z.string(),
+  title: z.string(),
+  body: z.string(),
+  call_to_action: z.string(),
+});
+
+export type ContentPiece = z.infer<typeof ContentPiece>;

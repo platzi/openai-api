@@ -1,7 +1,12 @@
 from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse
 
-from app.openai_client import generate_text, generate_brief
+from app.openai_client import (
+    generate_text,
+    generate_brief,
+    generate_structured_brief,
+    generate_content_piece,
+)
 
 app = FastAPI()
 
@@ -23,6 +28,15 @@ def home():
           <textarea name="idea" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar brief</button>
+        </form>
+
+        <h2>Generar contenido por canal</h2>
+        <form method="post" action="/content">
+          <textarea name="idea" rows="6" cols="60"></textarea>
+          <br />
+          <input name="channel" value="LinkedIn" />
+          <br />
+          <button type="submit">Generar contenido</button>
         </form>
       </body>
     </html>
@@ -54,6 +68,25 @@ def brief(idea: str = Form(...)):
       <body>
         <h1>Brief generado</h1>
         <pre>{result}</pre>
+        <a href="/">Volver</a>
+      </body>
+    </html>
+    """
+
+
+@app.post("/content", response_class=HTMLResponse)
+def content(idea: str = Form(...), channel: str = Form(...)):
+    # Idea -> brief estructurado -> pieza para el canal.
+    brief = generate_structured_brief(idea)
+    piece = generate_content_piece(brief, channel)
+
+    return f"""
+    <html>
+      <body>
+        <h1>{piece.title}</h1>
+        <p><strong>Canal:</strong> {piece.channel}</p>
+        <p>{piece.body}</p>
+        <p><strong>CTA:</strong> {piece.call_to_action}</p>
         <a href="/">Volver</a>
       </body>
     </html>

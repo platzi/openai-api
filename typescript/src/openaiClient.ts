@@ -2,7 +2,7 @@ import "dotenv/config";
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 
-import { CampaignBrief } from "./models";
+import { CampaignBrief, ContentPiece } from "./models";
 
 // Un unico cliente reutilizable para todo el proyecto.
 export const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -76,5 +76,30 @@ export async function generateStructuredBrief(idea: string) {
   });
 
   // output_parsed entrega un objeto tipado listo para usar.
+  return response.output_parsed;
+}
+
+// Genera una pieza de contenido adaptada a un canal, a partir del brief.
+export async function generateContentPiece(
+  brief: CampaignBrief,
+  channel: string
+) {
+  const response = await client.responses.parse({
+    model: "gpt-5.4",
+    instructions: `
+      Genera una pieza de contenido lista para publicar.
+      Respeta el brief, el canal, el tono y la audiencia.
+      Responde en espanol.
+    `,
+    input: `
+      Brief:
+      ${JSON.stringify(brief)}
+
+      Canal:
+      ${channel}
+    `,
+    text: { format: zodTextFormat(ContentPiece, "content_piece") },
+  });
+
   return response.output_parsed;
 }
