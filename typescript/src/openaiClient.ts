@@ -198,3 +198,25 @@ export async function textToSpeech(text: string, outputPath = "output.mp3") {
 
   return outputPath;
 }
+
+// Datos internos de la marca. Esta funcion se ejecuta en nuestro backend.
+export function getBrandVoice() {
+  return {
+    tone: "cercano, claro y educativo",
+    avoid: ["hype exagerado", "promesas irreales"],
+    preferred_channels: ["LinkedIn", "Newsletter", "Reel"],
+  };
+}
+
+// Definicion de la tool que el modelo puede pedir usar.
+export const brandVoiceTool: OpenAI.Responses.Tool = {
+  type: "function",
+  name: "get_brand_voice",
+  description: "Obtiene las reglas de voz y tono de la marca.",
+  parameters: {
+    type: "object",
+    properties: {},
+    additionalProperties: false,
+  },
+  strict: true,
+};

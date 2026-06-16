@@ -1,11 +1,15 @@
-from app.openai_client import generate_structured_brief, generate_content_piece
+from app.openai_client import client, brand_voice_tool
 
-# El brief estructurado se reutiliza como fuente de verdad.
-brief = generate_structured_brief("Quiero lanzar un workshop de IA en Bogota.")
+# El modelo puede PEDIR usar una tool, pero no ejecuta codigo por si mismo.
+# Aqui solo vemos la solicitud; ejecutar la funcion y devolver el resultado
+# (el loop manual) queda fuera del alcance de esta clase.
+# En la clase 15 veremos tools nativas (web_search) que ejecuta OpenAI.
+response = client.responses.create(
+    model="gpt-5.4",
+    input="Genera un post de LinkedIn para una campana de IA.",
+    tools=[brand_voice_tool],
+)
 
-# Y de ahi generamos una pieza concreta para un canal.
-piece = generate_content_piece(brief, "LinkedIn")
-
-print(piece.title)
-print(piece.body)
-print(piece.call_to_action)
+# En response.output veremos un item de tipo function_call si el modelo
+# decide usar la herramienta.
+print(response.output)

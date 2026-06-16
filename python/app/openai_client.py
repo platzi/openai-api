@@ -192,3 +192,25 @@ def text_to_speech(text: str, output_path: str = "output.mp3") -> str:
     speech.stream_to_file(output_path)
 
     return output_path
+
+
+def get_brand_voice() -> dict:
+    """Datos internos de la marca. Esta funcion se ejecuta en nuestro backend."""
+    return {
+        "tone": "cercano, claro y educativo",
+        "avoid": ["hype exagerado", "promesas irreales"],
+        "preferred_channels": ["LinkedIn", "Newsletter", "Reel"],
+    }
+
+
+# Definicion de la tool que el modelo puede pedir usar.
+brand_voice_tool = {
+    "type": "function",
+    "name": "get_brand_voice",
+    "description": "Obtiene las reglas de voz y tono de la marca.",
+    "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": False,
+    },
+}
