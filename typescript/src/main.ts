@@ -1,17 +1,16 @@
-import { generateWithCache, buildBatchFile } from "./optimization";
+import { client } from "./openaiClient";
+import { safeOpenAICall } from "./safeClient";
 
 async function main() {
-  // Prompt caching: las instrucciones estables van al inicio (prefijo cacheable).
-  console.log(await generateWithCache("Genera un post sobre un workshop de IA."));
+  // Envolvemos la llamada para que reintente ante errores transitorios.
+  const result = await safeOpenAICall(() =>
+    client.responses.create({
+      model: "gpt-5.4",
+      input: "Genera una campana corta.",
+    })
+  );
 
-  // Batch API: construimos el JSONL para procesar muchas ideas en segundo plano.
-  const ideas = [
-    "workshop de IA para developers en Bogota",
-    "newsletter semanal sobre prompts utiles",
-    "reel corto mostrando un demo de la app",
-  ];
-  const path = buildBatchFile(ideas);
-  console.log(`Archivo de batch listo en: ${path}`);
+  console.log(result.output_text);
 }
 
 main();
