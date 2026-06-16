@@ -136,3 +136,25 @@ export async function analyzeReferenceImage(
 
   return response.output_text;
 }
+
+// Genera un asset visual nuevo usando el brief como fuente del prompt.
+export async function generateCampaignImage(brief: CampaignBrief) {
+  const prompt = `
+    Crea una imagen promocional para esta campana.
+
+    Titulo: ${brief.title}
+    Objetivo: ${brief.objective}
+    Audiencia: ${brief.audience.join(", ")}
+    Tono: ${brief.tone}
+
+    Estilo: moderno, claro, profesional y usable en redes sociales.
+  `;
+
+  const result = await client.images.generate({
+    model: "gpt-image-1",
+    prompt,
+    size: "1024x1024",
+  });
+
+  return result.data?.[0]?.url;
+}

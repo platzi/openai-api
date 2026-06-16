@@ -7,6 +7,7 @@ import {
   generateStructuredBrief,
   generateContentPiece,
   analyzeReferenceImage,
+  generateCampaignImage,
 } from "./openaiClient";
 
 const app = express();
@@ -47,6 +48,13 @@ app.get("/", (_req, res) => {
           <input type="file" name="file" />
           <br />
           <button type="submit">Analizar imagen</button>
+        </form>
+
+        <h2>Generar imagen para campana</h2>
+        <form method="post" action="/generate-image">
+          <textarea name="idea" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Generar imagen</button>
         </form>
       </body>
     </html>
@@ -120,6 +128,16 @@ app.post("/analyze-image", upload.single("file"), async (req, res) => {
   const analysis = await analyzeReferenceImage(imageBase64, file.mimetype);
 
   res.json({ analysis });
+});
+
+app.post("/generate-image", async (req, res) => {
+  const idea = String(req.body.idea ?? "");
+
+  // Usamos el brief como fuente del prompt visual.
+  const brief = await generateStructuredBrief(idea);
+  const imageUrl = brief ? await generateCampaignImage(brief) : null;
+
+  res.json({ image_url: imageUrl });
 });
 
 const port = Number(process.env.PORT ?? 8000);

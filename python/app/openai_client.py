@@ -134,3 +134,25 @@ def analyze_reference_image(image_base64: str, content_type: str) -> str:
     )
 
     return response.output_text
+
+
+def generate_campaign_image(brief: CampaignBrief) -> str:
+    """Genera un asset visual nuevo usando el brief como fuente del prompt."""
+    prompt = f"""
+    Crea una imagen promocional para esta campana.
+
+    Titulo: {brief.title}
+    Objetivo: {brief.objective}
+    Audiencia: {", ".join(brief.audience)}
+    Tono: {brief.tone}
+
+    Estilo: moderno, claro, profesional y usable en redes sociales.
+    """
+
+    result = client.images.generate(
+        model="gpt-image-1",
+        prompt=prompt,
+        size="1024x1024",
+    )
+
+    return result.data[0].url

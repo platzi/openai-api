@@ -9,6 +9,7 @@ from app.openai_client import (
     generate_structured_brief,
     generate_content_piece,
     analyze_reference_image,
+    generate_campaign_image,
 )
 
 app = FastAPI()
@@ -47,6 +48,13 @@ def home():
           <input type="file" name="file" />
           <br />
           <button type="submit">Analizar imagen</button>
+        </form>
+
+        <h2>Generar imagen para campana</h2>
+        <form method="post" action="/generate-image">
+          <textarea name="idea" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Generar imagen</button>
         </form>
       </body>
     </html>
@@ -113,3 +121,12 @@ async def analyze_image(file: UploadFile = File(...)):
     analysis = analyze_reference_image(image_base64, file.content_type)
 
     return {"analysis": analysis}
+
+
+@app.post("/generate-image")
+def generate_image(idea: str = Form(...)):
+    # Usamos el brief como fuente del prompt visual.
+    brief = generate_structured_brief(idea)
+    image_url = generate_campaign_image(brief)
+
+    return {"image_url": image_url}
