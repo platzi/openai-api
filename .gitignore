@@ -22,6 +22,9 @@ __pycache__/
 output*.mp3
 generated_*.png
 
+# Batch generado (mantenemos solo requests.example.jsonl como referencia)
+**/batch/requests.jsonl
+
 # Sistema
 .DS_Store
 Thumbs.db
