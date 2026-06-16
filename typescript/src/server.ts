@@ -22,7 +22,11 @@ const app = express();
 // Permite leer datos de formularios (application/x-www-form-urlencoded).
 app.use(express.urlencoded({ extended: true }));
 // Guarda los archivos subidos en memoria para leerlos como buffer.
-const upload = multer({ storage: multer.memoryStorage() });
+// Guardrail: limitamos el tamano de archivo aceptado (25 MB).
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
 
 app.get("/", (_req, res) => {
   res.send(`

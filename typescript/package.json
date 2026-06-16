@@ -5,7 +5,9 @@
   "description": "AI Content Operations Studio - version en TypeScript (referencia del curso de OpenAI API)",
   "scripts": {
     "dev": "ts-node src/server.ts",
-    "cli": "ts-node src/main.ts"
+    "cli": "ts-node src/main.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
