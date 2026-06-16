@@ -49,3 +49,18 @@ def generate_text_with_chat_completions(prompt: str) -> str:
     )
 
     return completion.choices[0].message.content
+
+
+def generate_brief(idea: str) -> str:
+    """Convierte una idea desordenada en un brief de campana (texto libre)."""
+    response = client.responses.create(
+        model="gpt-5.4",
+        instructions="""
+        Convierte ideas desordenadas en briefs claros de contenido.
+        Incluye objetivo, audiencia, tono, canales recomendados y proximos pasos.
+        Responde en espanol.
+        """,
+        input=idea,
+    )
+
+    return response.output_text
