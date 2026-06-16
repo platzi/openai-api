@@ -1,0 +1,18 @@
+{
+  "name": "ai-content-operations-studio-ts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Content Operations Studio - version en TypeScript (referencia del curso de OpenAI API)",
+  "scripts": {
+    "start": "ts-node src/main.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "openai": "^4.104.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.4"
+  }
+}
