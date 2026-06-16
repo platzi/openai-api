@@ -77,3 +77,94 @@ git checkout clase-06-final    # comparas con el resultado esperado
 > **Nota sobre modelos:** el curso usa nombres de modelo como `gpt-5.4` (y variantes).
 > Los nombres de modelo y los precios cambian con el tiempo: verifica siempre la
 > documentación oficial de OpenAI y ajusta el modelo/configuración antes de ejecutar en producción.
+
+## Instalación y configuración
+
+> Los comandos asumen que estás en la raíz del repositorio y que usarás el stack
+> principal (**Python**). La versión de `typescript/` se documenta aparte.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone <url-del-repo>
+cd curso-openai-api
+```
+
+### 2. Crear y activar el entorno virtual
+
+```bash
+# Crear el entorno (requiere Python 3.10+)
+python3 -m venv .venv
+
+# Activarlo
+source .venv/bin/activate        # macOS / Linux
+# .venv\Scripts\Activate.ps1      # Windows (PowerShell)
+# .venv\Scripts\activate.bat      # Windows (CMD)
+```
+
+Cuando el entorno está activo verás `(.venv)` al inicio del prompt. Para salir: `deactivate`.
+
+### 3. Instalar dependencias
+
+```bash
+pip install --upgrade pip
+pip install openai python-dotenv
+```
+
+> En la clase 1 solo necesitas `openai` y `python-dotenv`. En clases posteriores se
+> agregan FastAPI, Uvicorn, Jinja2 y Pydantic.
+
+### 4. Configurar tu OpenAI API key
+
+El código necesita la variable `OPENAI_API_KEY`. Tienes dos formas de dejarla disponible.
+
+#### Opción A — Archivo `.env` (recomendada)
+
+`python/main.py` usa `python-dotenv` (`load_dotenv()`), que lee un archivo `.env`.
+
+```bash
+# Copia la plantilla y edítala con tu key real
+cp python/.env.local python/.env
+```
+
+Edita `python/.env` y coloca tu key:
+
+```
+OPENAI_API_KEY=sk-proj-tu-key-real-aqui
+```
+
+> El archivo `.env` está en `.gitignore`, así que tu key **nunca** se sube al repositorio.
+
+#### Opción B — Exportar la variable de entorno
+
+Si prefieres no usar archivo, exporta la variable en tu terminal. `os.getenv()` la
+tomará directamente del entorno del sistema.
+
+```bash
+# macOS / Linux (válido solo en la sesión actual de la terminal)
+export OPENAI_API_KEY="sk-proj-tu-key-real-aqui"
+
+# Windows PowerShell
+$env:OPENAI_API_KEY="sk-proj-tu-key-real-aqui"
+
+# Windows CMD
+set OPENAI_API_KEY=sk-proj-tu-key-real-aqui
+```
+
+Verifica que quedó disponible:
+
+```bash
+echo $OPENAI_API_KEY          # macOS / Linux
+echo $env:OPENAI_API_KEY      # Windows PowerShell
+```
+
+> El `export` solo dura mientras la terminal esté abierta. Para hacerlo permanente,
+> agrégalo a tu `~/.zshrc` o `~/.bashrc` (o usa la Opción A).
+
+### 5. Ejecutar el ejemplo
+
+```bash
+python python/main.py
+```
+
+Si todo está bien, verás el texto generado por el modelo y el detalle de uso de tokens.
