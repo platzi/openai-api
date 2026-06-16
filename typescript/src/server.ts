@@ -1,3 +1,7 @@
+import fs from "fs";
+import os from "os";
+import path from "path";
+
 import express from "express";
 import multer from "multer";
 
@@ -9,6 +13,7 @@ import {
   analyzeReferenceImage,
   generateCampaignImage,
   streamLongContent,
+  transcribeAudioFile,
 } from "./openaiClient";
 
 const app = express();
@@ -63,6 +68,13 @@ app.get("/", (_req, res) => {
           <textarea name="idea" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar en streaming</button>
+        </form>
+
+        <h2>Transcribir nota de voz</h2>
+        <form method="post" action="/transcribe-audio" enctype="multipart/form-data">
+          <input type="file" name="file" accept="audio/*" />
+          <br />
+          <button type="submit">Transcribir audio</button>
         </form>
       </body>
     </html>
@@ -159,6 +171,23 @@ app.post("/stream-content", async (req, res) => {
   }
 
   res.end();
+});
+
+app.post("/transcribe-audio", upload.single("file"), async (req, res) => {
+  const file = req.file;
+  if (!file) {
+    res.status(400).json({ error: "No se recibio ningun audio." });
+    return;
+  }
+
+  // Guardamos el audio en un archivo temporal para enviarlo al modelo.
+  const tempPath = path.join(os.tmpdir(), file.originalname);
+  fs.writeFileSync(tempPath, file.buffer);
+
+  // La transcripcion puede usarse luego como input de generateStructuredBrief.
+  const text = await transcribeAudioFile(tempPath);
+
+  res.json({ text });
 });
 
 const port = Number(process.env.PORT ?? 8000);

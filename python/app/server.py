@@ -1,4 +1,6 @@
 import base64
+import os
+import tempfile
 
 from fastapi import FastAPI, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -11,6 +13,7 @@ from app.openai_client import (
     analyze_reference_image,
     generate_campaign_image,
     stream_long_content,
+    transcribe_audio_file,
 )
 
 app = FastAPI()
@@ -63,6 +66,13 @@ def home():
           <textarea name="idea" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar en streaming</button>
+        </form>
+
+        <h2>Transcribir nota de voz</h2>
+        <form method="post" action="/transcribe-audio" enctype="multipart/form-data">
+          <input type="file" name="file" accept="audio/*" />
+          <br />
+          <button type="submit">Transcribir audio</button>
         </form>
       </body>
     </html>
@@ -147,3 +157,18 @@ def stream_content(idea: str = Form(...)):
         stream_long_content(idea),
         media_type="text/plain",
     )
+
+
+@app.post("/transcribe-audio")
+async def transcribe_audio(file: UploadFile = File(...)):
+    audio_bytes = await file.read()
+
+    # Guardamos el audio en un archivo temporal para enviarlo al modelo.
+    temp_path = os.path.join(tempfile.gettempdir(), file.filename)
+    with open(temp_path, "wb") as audio_file:
+        audio_file.write(audio_bytes)
+
+    # La transcripcion puede usarse luego como input de generate_structured_brief.
+    text = transcribe_audio_file(temp_path)
+
+    return {"text": text}

@@ -1,4 +1,5 @@
 import "dotenv/config";
+import fs from "fs";
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 
@@ -172,4 +173,14 @@ export async function* streamLongContent(prompt: string) {
       yield event.delta;
     }
   }
+}
+
+// Convierte una nota de voz en texto (speech-to-text).
+export async function transcribeAudioFile(filePath: string) {
+  const transcription = await client.audio.transcriptions.create({
+    model: "gpt-4o-transcribe",
+    file: fs.createReadStream(filePath),
+  });
+
+  return transcription.text;
 }
