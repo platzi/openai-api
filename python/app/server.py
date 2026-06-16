@@ -1,7 +1,7 @@
 import base64
 
 from fastapi import FastAPI, Form, UploadFile, File
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 
 from app.openai_client import (
     generate_text,
@@ -10,6 +10,7 @@ from app.openai_client import (
     generate_content_piece,
     analyze_reference_image,
     generate_campaign_image,
+    stream_long_content,
 )
 
 app = FastAPI()
@@ -55,6 +56,13 @@ def home():
           <textarea name="idea" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar imagen</button>
+        </form>
+
+        <h2>Contenido largo en streaming</h2>
+        <form method="post" action="/stream-content">
+          <textarea name="idea" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Generar en streaming</button>
         </form>
       </body>
     </html>
@@ -130,3 +138,12 @@ def generate_image(idea: str = Form(...)):
     image_url = generate_campaign_image(brief)
 
     return {"image_url": image_url}
+
+
+@app.post("/stream-content")
+def stream_content(idea: str = Form(...)):
+    # El backend reenvia los fragmentos al cliente a medida que llegan.
+    return StreamingResponse(
+        stream_long_content(idea),
+        media_type="text/plain",
+    )

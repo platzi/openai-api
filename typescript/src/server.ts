@@ -8,6 +8,7 @@ import {
   generateContentPiece,
   analyzeReferenceImage,
   generateCampaignImage,
+  streamLongContent,
 } from "./openaiClient";
 
 const app = express();
@@ -55,6 +56,13 @@ app.get("/", (_req, res) => {
           <textarea name="idea" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar imagen</button>
+        </form>
+
+        <h2>Contenido largo en streaming</h2>
+        <form method="post" action="/stream-content">
+          <textarea name="idea" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Generar en streaming</button>
         </form>
       </body>
     </html>
@@ -138,6 +146,19 @@ app.post("/generate-image", async (req, res) => {
   const imageUrl = brief ? await generateCampaignImage(brief) : null;
 
   res.json({ image_url: imageUrl });
+});
+
+app.post("/stream-content", async (req, res) => {
+  const idea = String(req.body.idea ?? "");
+
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+
+  // El backend reenvia los fragmentos al cliente a medida que llegan.
+  for await (const delta of streamLongContent(idea)) {
+    res.write(delta);
+  }
+
+  res.end();
 });
 
 const port = Number(process.env.PORT ?? 8000);

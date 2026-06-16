@@ -158,3 +158,18 @@ export async function generateCampaignImage(brief: CampaignBrief) {
 
   return result.data?.[0]?.url;
 }
+
+// Genera contenido largo en streaming: va entregando fragmentos (deltas).
+export async function* streamLongContent(prompt: string) {
+  const stream = await client.responses.stream({
+    model: "gpt-5.4",
+    instructions: "Genera contenido largo y claro para una campana.",
+    input: prompt,
+  });
+
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      yield event.delta;
+    }
+  }
+}
