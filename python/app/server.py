@@ -14,6 +14,7 @@ from app.openai_client import (
     generate_campaign_image,
     stream_long_content,
     transcribe_audio_file,
+    text_to_speech,
 )
 
 app = FastAPI()
@@ -73,6 +74,13 @@ def home():
           <input type="file" name="file" accept="audio/*" />
           <br />
           <button type="submit">Transcribir audio</button>
+        </form>
+
+        <h2>Escuchar un guion (texto a voz)</h2>
+        <form method="post" action="/text-to-speech">
+          <textarea name="text" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Generar audio</button>
         </form>
       </body>
     </html>
@@ -172,3 +180,9 @@ async def transcribe_audio(file: UploadFile = File(...)):
     text = transcribe_audio_file(temp_path)
 
     return {"text": text}
+
+
+@app.post("/text-to-speech")
+def create_audio(text: str = Form(...)):
+    output_path = text_to_speech(text)
+    return {"audio_file": output_path}

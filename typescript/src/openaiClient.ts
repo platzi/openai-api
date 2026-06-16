@@ -184,3 +184,17 @@ export async function transcribeAudioFile(filePath: string) {
 
   return transcription.text;
 }
+
+// Convierte un texto (por ejemplo, un guion) en audio (text-to-speech).
+export async function textToSpeech(text: string, outputPath = "output.mp3") {
+  const speech = await client.audio.speech.create({
+    model: "gpt-4o-mini-tts",
+    voice: "alloy",
+    input: text,
+  });
+
+  const buffer = Buffer.from(await speech.arrayBuffer());
+  fs.writeFileSync(outputPath, buffer);
+
+  return outputPath;
+}

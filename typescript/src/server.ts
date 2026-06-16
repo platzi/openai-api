@@ -14,6 +14,7 @@ import {
   generateCampaignImage,
   streamLongContent,
   transcribeAudioFile,
+  textToSpeech,
 } from "./openaiClient";
 
 const app = express();
@@ -75,6 +76,13 @@ app.get("/", (_req, res) => {
           <input type="file" name="file" accept="audio/*" />
           <br />
           <button type="submit">Transcribir audio</button>
+        </form>
+
+        <h2>Escuchar un guion (texto a voz)</h2>
+        <form method="post" action="/text-to-speech">
+          <textarea name="text" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Generar audio</button>
         </form>
       </body>
     </html>
@@ -188,6 +196,12 @@ app.post("/transcribe-audio", upload.single("file"), async (req, res) => {
   const text = await transcribeAudioFile(tempPath);
 
   res.json({ text });
+});
+
+app.post("/text-to-speech", async (req, res) => {
+  const text = String(req.body.text ?? "");
+  const outputPath = await textToSpeech(text);
+  res.json({ audio_file: outputPath });
 });
 
 const port = Number(process.env.PORT ?? 8000);
