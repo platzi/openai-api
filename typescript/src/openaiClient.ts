@@ -20,3 +20,26 @@ export async function generateText(prompt: string) {
     responseId: response.id,
   };
 }
+
+// Forma heredada con Chat Completions.
+// Aparece en muchos proyectos reales. El curso seguira usando Responses API,
+// pero conviene reconocer este estilo:
+// - usa mensajes con roles (system / user) en lugar de instructions + input.
+// - la respuesta se lee desde choices[0].message.content.
+export async function generateTextWithChatCompletions(prompt: string) {
+  const completion = await client.chat.completions.create({
+    model: "gpt-5.4",
+    messages: [
+      {
+        role: "system",
+        content: "Eres un asistente experto en estrategia de contenido.",
+      },
+      {
+        role: "user",
+        content: prompt,
+      },
+    ],
+  });
+
+  return completion.choices[0].message.content;
+}
