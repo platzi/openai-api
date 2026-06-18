@@ -123,10 +123,24 @@ async def analyze_image(file: UploadFile = File(...)):
     return {"analysis": analysis}
 
 
-@app.post("/generate-image")
+@app.post("/generate-image", response_class=HTMLResponse)
 def generate_image(idea: str = Form(...)):
     # Usamos el brief como fuente del prompt visual.
     brief = generate_structured_brief(idea)
-    image_url = generate_campaign_image(brief)
+    # Genera y guarda la imagen como output.png.
+    generate_campaign_image(brief)
 
-    return {"image_url": image_url}
+    # Leemos el archivo generado y lo embebemos en la respuesta HTML.
+    with open("output.png", "rb") as f:
+        image_base64 = base64.b64encode(f.read()).decode("utf-8")
+
+    return f"""
+    <html>
+      <body>
+        <h1>Imagen de campaña</h1>
+        <img src="data:image/png;base64,{image_base64}" alt="Imagen generada" style="max-width: 100%;" />
+        <br />
+        <a href="/">Volver</a>
+      </body>
+    </html>
+    """

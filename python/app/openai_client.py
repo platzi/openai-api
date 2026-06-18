@@ -1,4 +1,5 @@
 import os
+import base64
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -136,6 +137,7 @@ def analyze_reference_image(image_base64: str, content_type: str) -> str:
     return response.output_text
 
 
+
 def generate_campaign_image(brief: CampaignBrief) -> str:
     """Genera un asset visual nuevo usando el brief como fuente del prompt."""
     prompt = f"""
@@ -155,4 +157,6 @@ def generate_campaign_image(brief: CampaignBrief) -> str:
         size="1024x1024",
     )
 
-    return result.data[0].url
+    image_bytes = base64.b64decode(result.data[0].b64_json)
+    with open("output.png", "wb") as f:
+        f.write(image_bytes)
