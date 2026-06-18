@@ -160,11 +160,14 @@ def generate_campaign_image(brief: CampaignBrief) -> str:
 
 def stream_long_content(prompt: str):
     """Genera contenido largo en streaming: va entregando fragmentos (deltas)."""
-    with client.responses.stream(
+    response = client.responses.create(
         model="gpt-5.4",
         instructions="Genera contenido largo y claro para una campana.",
         input=prompt,
-    ) as stream:
-        for event in stream:
-            if event.type == "response.output_text.delta":
-                yield event.delta
+        stream=True,
+    )
+
+    for event in response:
+        # Solo nos interesan los fragmentos de texto que va generando el modelo.
+        if event.type == "response.output_text.delta":
+            yield event.delta
