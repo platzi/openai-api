@@ -180,15 +180,13 @@ def transcribe_audio_file(file_path: str) -> str:
 
     return transcription.text
 
-
 def text_to_speech(text: str, output_path: str = "output.mp3") -> str:
     """Convierte un texto (por ejemplo, un guion) en audio (text-to-speech)."""
-    speech = client.audio.speech.create(
+    with client.audio.speech.with_streaming_response.create(
         model="gpt-4o-mini-tts",
         voice="alloy",
         input=text,
-    )
-
-    speech.stream_to_file(output_path)
+    ) as response:
+        response.stream_to_file(output_path)
 
     return output_path

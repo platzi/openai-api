@@ -181,8 +181,21 @@ async def transcribe_audio(file: UploadFile = File(...)):
 
     return {"text": text}
 
-
-@app.post("/text-to-speech")
+@app.post("/text-to-speech", response_class=HTMLResponse)
 def create_audio(text: str = Form(...)):
     output_path = text_to_speech(text)
-    return {"audio_file": output_path}
+
+    # Leemos el audio generado y lo embebemos en un reproductor del navegador.
+    with open(output_path, "rb") as audio_file:
+        audio_base64 = base64.b64encode(audio_file.read()).decode("utf-8")
+
+    return f"""
+    <html>
+      <body>
+        <h1>Audio generado</h1>
+        <audio controls src="data:audio/mp3;base64,{audio_base64}"></audio>
+        <br />
+        <a href="/">Volver</a>
+      </body>
+    </html>
+    """
