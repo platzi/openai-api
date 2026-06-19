@@ -29,73 +29,211 @@ const upload = multer({
 });
 
 app.get("/", (_req, res) => {
+  // UI con tabs (colores de Platzi) para no tener que hacer scroll:
+  // cada seccion es un tab y solo se muestra el panel activo.
   res.send(`
-    <html>
+    <!DOCTYPE html>
+    <html lang="es">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>AI Content Operations Studio</title>
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0c1521;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+          }
+          header {
+            padding: 16px 28px;
+            background: #121f3d;
+            border-bottom: 3px solid #98ca3f;
+          }
+          header h1 { font-size: 20px; color: #98ca3f; }
+          header p { font-size: 13px; color: #9aa7c7; margin-top: 4px; }
+          .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 16px 28px;
+          }
+          .tab {
+            background: #121f3d;
+            color: #c7d0e8;
+            border: 1px solid #2b3a5c;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all .15s ease;
+          }
+          .tab:hover { border-color: #98ca3f; color: #ffffff; }
+          .tab.active {
+            background: #98ca3f;
+            color: #0c1521;
+            border-color: #98ca3f;
+            font-weight: 600;
+          }
+          main { flex: 1; padding: 8px 28px 28px; overflow: auto; }
+          .panel { display: none; max-width: 560px; }
+          .panel.active { display: block; }
+          .panel h2 { font-size: 18px; margin-bottom: 14px; }
+          form {
+            background: #121f3d;
+            border: 1px solid #2b3a5c;
+            border-radius: 14px;
+            padding: 22px;
+          }
+          label { display: block; font-size: 12px; color: #9aa7c7; margin: 0 0 6px; }
+          textarea, input[type="text"] {
+            width: 100%;
+            background: #0c1521;
+            color: #ffffff;
+            border: 1px solid #2b3a5c;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+          }
+          textarea { min-height: 130px; }
+          input[type="file"] { color: #c7d0e8; font-size: 14px; }
+          textarea:focus, input[type="text"]:focus { outline: none; border-color: #98ca3f; }
+          button[type="submit"] {
+            margin-top: 14px;
+            background: #98ca3f;
+            color: #0c1521;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s ease;
+          }
+          button[type="submit"]:hover { background: #aedd5d; }
+        </style>
+      </head>
       <body>
-        <h1>AI Content Operations Studio</h1>
-        <form method="post" action="/generate">
-          <textarea name="idea" rows="6" cols="60"></textarea>
-          <br />
-          <button type="submit">Generar idea</button>
-        </form>
+        <header>
+          <h1>AI Content Operations Studio</h1>
+          <p>Elige una herramienta. Cada seccion usa la OpenAI API.</p>
+        </header>
 
-        <h2>Convertir idea en brief</h2>
-        <form method="post" action="/brief">
-          <textarea name="idea" rows="6" cols="60"></textarea>
-          <br />
-          <button type="submit">Generar brief</button>
-        </form>
+        <nav class="tabs">
+          <button class="tab active" data-target="tab-generate">Idea</button>
+          <button class="tab" data-target="tab-brief">Brief</button>
+          <button class="tab" data-target="tab-content">Contenido</button>
+          <button class="tab" data-target="tab-analyze">Analizar imagen</button>
+          <button class="tab" data-target="tab-image">Generar imagen</button>
+          <button class="tab" data-target="tab-stream">Streaming</button>
+          <button class="tab" data-target="tab-transcribe">Transcribir</button>
+          <button class="tab" data-target="tab-tts">Texto a voz</button>
+          <button class="tab" data-target="tab-websearch">Web search</button>
+        </nav>
 
-        <h2>Generar contenido por canal</h2>
-        <form method="post" action="/content">
-          <textarea name="idea" rows="6" cols="60"></textarea>
-          <br />
-          <input name="channel" value="LinkedIn" />
-          <br />
-          <button type="submit">Generar contenido</button>
-        </form>
+        <main>
+          <section class="panel active" id="tab-generate">
+            <h2>Generar idea</h2>
+            <form method="post" action="/generate">
+              <label>Tu idea</label>
+              <textarea name="idea"></textarea>
+              <button type="submit">Generar idea</button>
+            </form>
+          </section>
 
-        <h2>Analizar imagen de referencia</h2>
-        <form method="post" action="/analyze-image" enctype="multipart/form-data">
-          <input type="file" name="file" />
-          <br />
-          <button type="submit">Analizar imagen</button>
-        </form>
+          <section class="panel" id="tab-brief">
+            <h2>Convertir idea en brief</h2>
+            <form method="post" action="/brief">
+              <label>Tu idea</label>
+              <textarea name="idea"></textarea>
+              <button type="submit">Generar brief</button>
+            </form>
+          </section>
 
-        <h2>Generar imagen para campana</h2>
-        <form method="post" action="/generate-image">
-          <textarea name="idea" rows="6" cols="60"></textarea>
-          <br />
-          <button type="submit">Generar imagen</button>
-        </form>
+          <section class="panel" id="tab-content">
+            <h2>Generar contenido por canal</h2>
+            <form method="post" action="/content">
+              <label>Tu idea</label>
+              <textarea name="idea"></textarea>
+              <label>Canal</label>
+              <input type="text" name="channel" value="LinkedIn" />
+              <button type="submit">Generar contenido</button>
+            </form>
+          </section>
 
-        <h2>Contenido largo en streaming</h2>
-        <form method="post" action="/stream-content">
-          <textarea name="idea" rows="6" cols="60"></textarea>
-          <br />
-          <button type="submit">Generar en streaming</button>
-        </form>
+          <section class="panel" id="tab-analyze">
+            <h2>Analizar imagen de referencia</h2>
+            <form method="post" action="/analyze-image" enctype="multipart/form-data">
+              <label>Imagen de referencia</label>
+              <input type="file" name="file" />
+              <button type="submit">Analizar imagen</button>
+            </form>
+          </section>
 
-        <h2>Transcribir nota de voz</h2>
-        <form method="post" action="/transcribe-audio" enctype="multipart/form-data">
-          <input type="file" name="file" accept="audio/*" />
-          <br />
-          <button type="submit">Transcribir audio</button>
-        </form>
+          <section class="panel" id="tab-image">
+            <h2>Generar imagen para campana</h2>
+            <form method="post" action="/generate-image">
+              <label>Tu idea</label>
+              <textarea name="idea"></textarea>
+              <button type="submit">Generar imagen</button>
+            </form>
+          </section>
 
-        <h2>Escuchar un guion (texto a voz)</h2>
-        <form method="post" action="/text-to-speech">
-          <textarea name="text" rows="6" cols="60"></textarea>
-          <br />
-          <button type="submit">Generar audio</button>
-        </form>
+          <section class="panel" id="tab-stream">
+            <h2>Contenido largo en streaming</h2>
+            <form method="post" action="/stream-content">
+              <label>Tu idea</label>
+              <textarea name="idea"></textarea>
+              <button type="submit">Generar en streaming</button>
+            </form>
+          </section>
 
-        <h2>Buscar en la web (tool nativa de OpenAI)</h2>
-        <form method="post" action="/web-search">
-          <textarea name="prompt" rows="6" cols="60"></textarea>
-          <br />
-          <button type="submit">Buscar en la web</button>
-        </form>
+          <section class="panel" id="tab-transcribe">
+            <h2>Transcribir nota de voz</h2>
+            <form method="post" action="/transcribe-audio" enctype="multipart/form-data">
+              <label>Archivo de audio</label>
+              <input type="file" name="file" accept="audio/*" />
+              <button type="submit">Transcribir audio</button>
+            </form>
+          </section>
+
+          <section class="panel" id="tab-tts">
+            <h2>Escuchar un guion (texto a voz)</h2>
+            <form method="post" action="/text-to-speech">
+              <label>Texto</label>
+              <textarea name="text"></textarea>
+              <button type="submit">Generar audio</button>
+            </form>
+          </section>
+
+          <section class="panel" id="tab-websearch">
+            <h2>Buscar en la web (tool nativa de OpenAI)</h2>
+            <form method="post" action="/web-search">
+              <label>Tu pregunta</label>
+              <textarea name="prompt"></textarea>
+              <button type="submit">Buscar en la web</button>
+            </form>
+          </section>
+        </main>
+
+        <script>
+          const tabs = document.querySelectorAll(".tab");
+          const panels = document.querySelectorAll(".panel");
+          tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+              tabs.forEach(function (t) { t.classList.remove("active"); });
+              panels.forEach(function (p) { p.classList.remove("active"); });
+              tab.classList.add("active");
+              document.getElementById(tab.dataset.target).classList.add("active");
+            });
+          });
+        </script>
       </body>
     </html>
   `);
