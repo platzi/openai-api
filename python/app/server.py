@@ -15,7 +15,7 @@ from app.openai_client import (
     stream_long_content,
     transcribe_audio_file,
     text_to_speech,
-    generate_with_web_search,
+    generate_with_web_search
 )
 
 app = FastAPI()

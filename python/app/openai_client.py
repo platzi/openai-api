@@ -215,7 +215,6 @@ brand_voice_tool = {
     },
 }
 
-
 def generate_with_web_search(prompt: str) -> str:
     """Responde usando una tool nativa (hospedada) de OpenAI: web_search.
 
@@ -227,7 +226,7 @@ def generate_with_web_search(prompt: str) -> str:
     """
     response = client.responses.create(
         model="gpt-5.4",
-        instructions="Responde en espanol y cita las fuentes que utilices.",
+        instructions="Responde en español y cita las fuentes que utilices.",
         input=prompt,
         # web_search es una tool hospedada: no la ejecutamos nosotros.
         tools=[{"type": "web_search"}],
