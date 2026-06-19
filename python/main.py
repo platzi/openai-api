@@ -1,15 +1,31 @@
-from app.openai_client import client, brand_voice_tool
 
-# El modelo puede PEDIR usar una tool, pero no ejecuta codigo por si mismo.
-# Aqui solo vemos la solicitud; ejecutar la funcion y devolver el resultado
-# (el loop manual) queda fuera del alcance de esta clase.
-# En la clase 15 veremos tools nativas (web_search) que ejecuta OpenAI.
+import json
+
+from app.openai_client import client, brand_voice_tool, get_brand_voice
+
 response = client.responses.create(
     model="gpt-5.4",
     input="Genera un post de LinkedIn para una campana de IA.",
     tools=[brand_voice_tool],
 )
 
-# En response.output veremos un item de tipo function_call si el modelo
-# decide usar la herramienta.
-print(response.output)
+tool_outputs = []
+
+for item in response.output:
+    if item.type == "function_call" and item.name == "get_brand_voice":
+        result = get_brand_voice()  # ejecutamos la funcion REAL aqui
+
+        tool_outputs.append({
+            "type": "function_call_output",
+            "call_id": item.call_id,
+            "output": json.dumps(result),
+        })
+
+final = client.responses.create(
+    model="gpt-5.4",
+    input=tool_outputs,
+    previous_response_id=response.id,
+    tools=[brand_voice_tool],
+)
+
+print(final.output_text)
