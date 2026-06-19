@@ -111,6 +111,15 @@ def home():
             transition: background .15s ease;
           }
           button[type="submit"]:hover { background: #aedd5d; }
+          footer.site-footer {
+            padding: 12px 28px;
+            background: #121f3d;
+            border-top: 1px solid #2b3a5c;
+            text-align: center;
+            color: #9aa7c7;
+            font-size: 12px;
+          }
+          footer.site-footer span { color: #98ca3f; }
         </style>
       </head>
       <body>
@@ -216,6 +225,8 @@ def home():
           </section>
         </main>
 
+        <footer class="site-footer">hecho por <span>@ErasmoHernandez</span> para el curso de OpenAI API de Platzi</footer>
+
         <script>
           const tabs = document.querySelectorAll(".tab");
           const panels = document.querySelectorAll(".panel");
@@ -275,6 +286,14 @@ RESULT_STYLES = """
     font-weight: 600;
   }
   .result a.back:hover { text-decoration: underline; }
+  .site-footer {
+    max-width: 720px;
+    margin: 24px auto 0;
+    text-align: center;
+    color: #9aa7c7;
+    font-size: 12px;
+  }
+  .site-footer span { color: #98ca3f; }
 """
 
 
@@ -297,6 +316,7 @@ def _result_foot() -> str:
     return """
           <a class="back" href="/">Volver</a>
         </main>
+        <footer class="site-footer">hecho por <span>@ErasmoHernandez</span> para el curso de OpenAI API de Platzi</footer>
       </body>
     </html>
     """
