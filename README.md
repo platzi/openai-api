@@ -63,7 +63,7 @@ git checkout clase-06-final    # comparas con el resultado esperado
 | 12 | Voz a texto para capturar ideas | Imagen, streaming y voz |
 | 13 | Texto a voz para escuchar un guion | Imagen, streaming y voz |
 | 14 | Function calling con reglas de marca | Function calling y tools |
-| 15 | Completar el loop de tools | Function calling y tools |
+| 15 | Tools nativas con web search | Function calling y tools |
 | 16 | Costos: prompt caching y Batch API | Producción y deploy |
 | 17 | Errores, retries y rate limits | Producción y deploy |
 | 18 | Deploy y guardrails de producción | Producción y deploy |

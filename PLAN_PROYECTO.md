@@ -288,21 +288,21 @@ ai-content-operations-studio/
 
 ---
 
-#### `clase-15-loop-tools`
+#### `clase-15-tools-nativas`
 **Python:**
-- `python/app/openai_client.py` - Función `generate_with_brand_voice()`
-- Loop completo: detectar, ejecutar, devolver, responder
+- `python/app/openai_client.py` - Función `generate_with_web_search()`
+- Tool nativa/hospedada (`web_search`): la ejecuta OpenAI, sin loop manual
 
 **TypeScript:**
-- `typescript/src/openaiClient.ts` - Función `generateWithBrandVoice()`
-- Loop completo
+- `typescript/src/openaiClient.ts` - Función `generateWithWebSearch()`
+- Tool nativa/hospedada (`web_search`)
 
 **Contenido:**
-- Detección de function_call
-- Ejecución de función local
-- Devolución de tool_outputs
-- Uso de `previous_response_id`
-- Respuesta final del modelo
+- Diferencia entre function tools propias y tools nativas/hospedadas
+- Declarar `tools=[{"type": "web_search"}]`
+- El modelo decide cuándo buscar en la web
+- Respuesta con citas directa en `output_text`
+- Sin loop manual: la tool la ejecuta OpenAI
 
 ---
 
@@ -496,7 +496,7 @@ pydantic
 - [ ] Clase 12: Voz a texto
 - [ ] Clase 13: Texto a voz
 - [ ] Clase 14: Function calling
-- [ ] Clase 15: Loop de tools
+- [ ] Clase 15: Tools nativas (web search)
 - [ ] Clase 16: Optimización de costos
 - [ ] Clase 17: Errores y retries
 - [ ] Clase 18: Deploy y guardrails
