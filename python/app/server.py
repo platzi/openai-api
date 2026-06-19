@@ -233,35 +233,93 @@ def home():
     """
 
 
+# Estilos compartidos (colores de Platzi) para las paginas de resultado.
+RESULT_STYLES = """
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0c1521;
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 32px;
+  }
+  .result {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #121f3d;
+    border: 1px solid #2b3a5c;
+    border-top: 3px solid #98ca3f;
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .result h1 { font-size: 22px; color: #98ca3f; margin-bottom: 16px; }
+  .result p { margin-bottom: 10px; line-height: 1.5; }
+  .result strong { color: #c7d0e8; }
+  .result pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background: #0c1521;
+    border: 1px solid #2b3a5c;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .result img { max-width: 100%; border-radius: 10px; margin: 8px 0; }
+  .result a.back {
+    display: inline-block;
+    margin-top: 20px;
+    color: #98ca3f;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .result a.back:hover { text-decoration: underline; }
+"""
+
+
+def _result_head(title: str) -> str:
+    return f"""<!DOCTYPE html>
+    <html lang="es">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <style>{RESULT_STYLES}</style>
+      </head>
+      <body>
+        <main class="result">
+          <h1>{title}</h1>
+    """
+
+
+def _result_foot() -> str:
+    return """
+          <a class="back" href="/">Volver</a>
+        </main>
+      </body>
+    </html>
+    """
+
+
+def render_page(title: str, body: str) -> str:
+    """Envuelve el contenido en una pagina con el tema (colores de Platzi)."""
+    return _result_head(title) + body + _result_foot()
+
+
 @app.post("/generate", response_class=HTMLResponse)
 def generate(idea: str = Form(...)):
     # El backend llama a OpenAI: la API key sigue protegida del lado del servidor.
     result = generate_text(idea)
 
-    return f"""
-    <html>
-      <body>
-        <h1>Resultado</h1>
-        <p>{result["text"]}</p>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-    """
+    return render_page("Resultado", f'<p>{result["text"]}</p>')
 
 
 @app.post("/brief", response_class=HTMLResponse)
 def brief(idea: str = Form(...)):
     result = generate_brief(idea)
 
-    return f"""
-    <html>
-      <body>
-        <h1>Brief generado</h1>
-        <pre>{result}</pre>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-    """
+    return render_page("Brief generado", f"<pre>{result}</pre>")
 
 
 @app.post("/content", response_class=HTMLResponse)
@@ -270,20 +328,15 @@ def content(idea: str = Form(...), channel: str = Form(...)):
     brief = generate_structured_brief(idea)
     piece = generate_content_piece(brief, channel)
 
-    return f"""
-    <html>
-      <body>
-        <h1>{piece.title}</h1>
-        <p><strong>Canal:</strong> {piece.channel}</p>
-        <p>{piece.body}</p>
-        <p><strong>CTA:</strong> {piece.call_to_action}</p>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-    """
+    return render_page(
+        piece.title,
+        f'<p><strong>Canal:</strong> {piece.channel}</p>'
+        f"<p>{piece.body}</p>"
+        f'<p><strong>CTA:</strong> {piece.call_to_action}</p>',
+    )
 
 
-@app.post("/analyze-image")
+@app.post("/analyze-image", response_class=HTMLResponse)
 async def analyze_image(file: UploadFile = File(...)):
     # Leemos el archivo y lo convertimos a base64.
     image_bytes = await file.read()
@@ -292,28 +345,38 @@ async def analyze_image(file: UploadFile = File(...)):
     # Lo enviamos como input multimodal y devolvemos el analisis en texto.
     analysis = analyze_reference_image(image_base64, file.content_type)
 
-    return {"analysis": analysis}
+    return render_page("Analisis de la imagen", f"<pre>{analysis}</pre>")
 
 
-@app.post("/generate-image")
+@app.post("/generate-image", response_class=HTMLResponse)
 def generate_image(idea: str = Form(...)):
     # Usamos el brief como fuente del prompt visual.
     brief = generate_structured_brief(idea)
     image_url = generate_campaign_image(brief)
 
-    return {"image_url": image_url}
+    return render_page(
+        "Imagen generada",
+        f'<img src="{image_url}" alt="Imagen de campana" />'
+        f'<p><a class="back" href="{image_url}" target="_blank">Abrir imagen</a></p>',
+    )
 
 
 @app.post("/stream-content")
 def stream_content(idea: str = Form(...)):
-    # El backend reenvia los fragmentos al cliente a medida que llegan.
-    return StreamingResponse(
-        stream_long_content(idea),
-        media_type="text/plain",
-    )
+    # El backend reenvia los fragmentos al cliente a medida que llegan,
+    # dentro de una pagina con el tema (colores de Platzi).
+    def themed_stream():
+        yield _result_head("Contenido en streaming")
+        yield "<pre>"
+        for delta in stream_long_content(idea):
+            yield delta
+        yield "</pre>"
+        yield _result_foot()
+
+    return StreamingResponse(themed_stream(), media_type="text/html")
 
 
-@app.post("/transcribe-audio")
+@app.post("/transcribe-audio", response_class=HTMLResponse)
 async def transcribe_audio(file: UploadFile = File(...)):
     audio_bytes = await file.read()
 
@@ -325,13 +388,16 @@ async def transcribe_audio(file: UploadFile = File(...)):
     # La transcripcion puede usarse luego como input de generate_structured_brief.
     text = transcribe_audio_file(temp_path)
 
-    return {"text": text}
+    return render_page("Transcripcion", f"<pre>{text}</pre>")
 
 
-@app.post("/text-to-speech")
+@app.post("/text-to-speech", response_class=HTMLResponse)
 def create_audio(text: str = Form(...)):
     output_path = text_to_speech(text)
-    return {"audio_file": output_path}
+    return render_page(
+        "Audio generado",
+        f"<p>Audio generado en: <strong>{output_path}</strong></p>",
+    )
 
 
 @app.post("/web-search", response_class=HTMLResponse)
@@ -339,12 +405,4 @@ def web_search(prompt: str = Form(...)):
     # Tool hospedada: OpenAI ejecuta la busqueda, sin loop manual en el backend.
     result = generate_with_web_search(prompt)
 
-    return f"""
-    <html>
-      <body>
-        <h1>Resultado con web search</h1>
-        <pre>{result}</pre>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-    """
+    return render_page("Resultado con web search", f"<pre>{result}</pre>")

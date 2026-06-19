@@ -239,36 +239,93 @@ app.get("/", (_req, res) => {
   `);
 });
 
+// Estilos compartidos (colores de Platzi) para las paginas de resultado.
+const RESULT_STYLES = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0c1521;
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 32px;
+  }
+  .result {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #121f3d;
+    border: 1px solid #2b3a5c;
+    border-top: 3px solid #98ca3f;
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .result h1 { font-size: 22px; color: #98ca3f; margin-bottom: 16px; }
+  .result p { margin-bottom: 10px; line-height: 1.5; }
+  .result strong { color: #c7d0e8; }
+  .result pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background: #0c1521;
+    border: 1px solid #2b3a5c;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .result img { max-width: 100%; border-radius: 10px; margin: 8px 0; }
+  .result a.back {
+    display: inline-block;
+    margin-top: 20px;
+    color: #98ca3f;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .result a.back:hover { text-decoration: underline; }
+`;
+
+function resultHead(title: string): string {
+  return `<!DOCTYPE html>
+    <html lang="es">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>${title}</title>
+        <style>${RESULT_STYLES}</style>
+      </head>
+      <body>
+        <main class="result">
+          <h1>${title}</h1>
+  `;
+}
+
+function resultFoot(): string {
+  return `
+          <a class="back" href="/">Volver</a>
+        </main>
+      </body>
+    </html>
+  `;
+}
+
+// Envuelve el contenido en una pagina con el tema (colores de Platzi).
+function renderPage(title: string, body: string): string {
+  return resultHead(title) + body + resultFoot();
+}
+
 app.post("/generate", async (req, res) => {
   const idea = String(req.body.idea ?? "");
 
   // El backend llama a OpenAI: la API key sigue protegida del lado del servidor.
   const result = await generateText(idea);
 
-  res.send(`
-    <html>
-      <body>
-        <h1>Resultado</h1>
-        <p>${result.text}</p>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-  `);
+  res.send(renderPage("Resultado", `<p>${result.text}</p>`));
 });
 
 app.post("/brief", async (req, res) => {
   const idea = String(req.body.idea ?? "");
   const result = await generateBrief(idea);
 
-  res.send(`
-    <html>
-      <body>
-        <h1>Brief generado</h1>
-        <pre>${result}</pre>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-  `);
+  res.send(renderPage("Brief generado", `<pre>${result}</pre>`));
 });
 
 app.post("/content", async (req, res) => {
@@ -279,17 +336,14 @@ app.post("/content", async (req, res) => {
   const brief = await generateStructuredBrief(idea);
   const piece = brief ? await generateContentPiece(brief, channel) : null;
 
-  res.send(`
-    <html>
-      <body>
-        <h1>${piece?.title ?? "Sin contenido"}</h1>
-        <p><strong>Canal:</strong> ${piece?.channel ?? channel}</p>
-        <p>${piece?.body ?? ""}</p>
-        <p><strong>CTA:</strong> ${piece?.call_to_action ?? ""}</p>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-  `);
+  res.send(
+    renderPage(
+      piece?.title ?? "Sin contenido",
+      `<p><strong>Canal:</strong> ${piece?.channel ?? channel}</p>` +
+        `<p>${piece?.body ?? ""}</p>` +
+        `<p><strong>CTA:</strong> ${piece?.call_to_action ?? ""}</p>`
+    )
+  );
 });
 
 app.post("/analyze-image", upload.single("file"), async (req, res) => {
@@ -305,7 +359,7 @@ app.post("/analyze-image", upload.single("file"), async (req, res) => {
   // Lo enviamos como input multimodal y devolvemos el analisis en texto.
   const analysis = await analyzeReferenceImage(imageBase64, file.mimetype);
 
-  res.json({ analysis });
+  res.send(renderPage("Analisis de la imagen", `<pre>${analysis}</pre>`));
 });
 
 app.post("/generate-image", async (req, res) => {
@@ -315,19 +369,30 @@ app.post("/generate-image", async (req, res) => {
   const brief = await generateStructuredBrief(idea);
   const imageUrl = brief ? await generateCampaignImage(brief) : null;
 
-  res.json({ image_url: imageUrl });
+  res.send(
+    renderPage(
+      "Imagen generada",
+      `<img src="${imageUrl}" alt="Imagen de campana" />` +
+        `<p><a class="back" href="${imageUrl}" target="_blank">Abrir imagen</a></p>`
+    )
+  );
 });
 
 app.post("/stream-content", async (req, res) => {
   const idea = String(req.body.idea ?? "");
 
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  // Enviamos los fragmentos dentro de una pagina con el tema (colores de Platzi).
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.write(resultHead("Contenido en streaming"));
+  res.write("<pre>");
 
   // El backend reenvia los fragmentos al cliente a medida que llegan.
   for await (const delta of streamLongContent(idea)) {
     res.write(delta);
   }
 
+  res.write("</pre>");
+  res.write(resultFoot());
   res.end();
 });
 
@@ -345,13 +410,18 @@ app.post("/transcribe-audio", upload.single("file"), async (req, res) => {
   // La transcripcion puede usarse luego como input de generateStructuredBrief.
   const text = await transcribeAudioFile(tempPath);
 
-  res.json({ text });
+  res.send(renderPage("Transcripcion", `<pre>${text}</pre>`));
 });
 
 app.post("/text-to-speech", async (req, res) => {
   const text = String(req.body.text ?? "");
   const outputPath = await textToSpeech(text);
-  res.json({ audio_file: outputPath });
+  res.send(
+    renderPage(
+      "Audio generado",
+      `<p>Audio generado en: <strong>${outputPath}</strong></p>`
+    )
+  );
 });
 
 app.post("/web-search", async (req, res) => {
@@ -360,15 +430,7 @@ app.post("/web-search", async (req, res) => {
   // Tool hospedada: OpenAI ejecuta la busqueda, sin loop manual en el backend.
   const result = await generateWithWebSearch(prompt);
 
-  res.send(`
-    <html>
-      <body>
-        <h1>Resultado con web search</h1>
-        <pre>${result}</pre>
-        <a href="/">Volver</a>
-      </body>
-    </html>
-  `);
+  res.send(renderPage("Resultado con web search", `<pre>${result}</pre>`));
 });
 
 const port = Number(process.env.PORT ?? 8000);
