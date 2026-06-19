@@ -225,7 +225,7 @@ def home():
           </section>
         </main>
 
-        <footer class="site-footer">hecho por <span>@ErasmoHernandez</span> para el curso de OpenAI API de Platzi</footer>
+        <footer class="site-footer">Hecho por <span>@ErasmoHernandez</span> para el curso de OpenAI API de Platzi</footer>
 
         <script>
           const tabs = document.querySelectorAll(".tab");
