@@ -220,3 +220,23 @@ export const brandVoiceTool: OpenAI.Responses.Tool = {
   },
   strict: true,
 };
+
+// Responde usando una tool nativa (hospedada) de OpenAI: web search.
+// Contraste con la function tool de la clase 14 (brandVoiceTool):
+// - Alla definimos una *function tool* propia: el modelo la pide y seriamos
+//   nosotros quienes la ejecutariamos en el backend (un loop manual).
+// - Aqui la web search es una tool *hospedada*: la ejecuta OpenAI. No hay loop;
+//   solo la declaramos y el modelo decide cuando buscar en la web.
+export async function generateWithWebSearch(prompt: string) {
+  const response = await client.responses.create({
+    model: "gpt-5.4",
+    instructions: "Responde en espanol y cita las fuentes que utilices.",
+    input: prompt,
+    // Esta version del SDK tipa la tool como "web_search_preview".
+    // En SDKs recientes el nombre estable es "web_search" (como en Python).
+    tools: [{ type: "web_search_preview" }],
+  });
+
+  // La respuesta final (con citas) llega directo en output_text.
+  return response.output_text;
+}

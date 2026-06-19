@@ -15,6 +15,7 @@ from app.openai_client import (
     stream_long_content,
     transcribe_audio_file,
     text_to_speech,
+    generate_with_web_search,
 )
 
 app = FastAPI()
@@ -81,6 +82,13 @@ def home():
           <textarea name="text" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar audio</button>
+        </form>
+
+        <h2>Buscar en la web (tool nativa de OpenAI)</h2>
+        <form method="post" action="/web-search">
+          <textarea name="prompt" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Buscar en la web</button>
         </form>
       </body>
     </html>
@@ -186,3 +194,19 @@ async def transcribe_audio(file: UploadFile = File(...)):
 def create_audio(text: str = Form(...)):
     output_path = text_to_speech(text)
     return {"audio_file": output_path}
+
+
+@app.post("/web-search", response_class=HTMLResponse)
+def web_search(prompt: str = Form(...)):
+    # Tool hospedada: OpenAI ejecuta la busqueda, sin loop manual en el backend.
+    result = generate_with_web_search(prompt)
+
+    return f"""
+    <html>
+      <body>
+        <h1>Resultado con web search</h1>
+        <pre>{result}</pre>
+        <a href="/">Volver</a>
+      </body>
+    </html>
+    """

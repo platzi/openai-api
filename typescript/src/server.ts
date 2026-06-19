@@ -15,6 +15,7 @@ import {
   streamLongContent,
   transcribeAudioFile,
   textToSpeech,
+  generateWithWebSearch,
 } from "./openaiClient";
 
 const app = express();
@@ -83,6 +84,13 @@ app.get("/", (_req, res) => {
           <textarea name="text" rows="6" cols="60"></textarea>
           <br />
           <button type="submit">Generar audio</button>
+        </form>
+
+        <h2>Buscar en la web (tool nativa de OpenAI)</h2>
+        <form method="post" action="/web-search">
+          <textarea name="prompt" rows="6" cols="60"></textarea>
+          <br />
+          <button type="submit">Buscar en la web</button>
         </form>
       </body>
     </html>
@@ -202,6 +210,23 @@ app.post("/text-to-speech", async (req, res) => {
   const text = String(req.body.text ?? "");
   const outputPath = await textToSpeech(text);
   res.json({ audio_file: outputPath });
+});
+
+app.post("/web-search", async (req, res) => {
+  const prompt = String(req.body.prompt ?? "");
+
+  // Tool hospedada: OpenAI ejecuta la busqueda, sin loop manual en el backend.
+  const result = await generateWithWebSearch(prompt);
+
+  res.send(`
+    <html>
+      <body>
+        <h1>Resultado con web search</h1>
+        <pre>${result}</pre>
+        <a href="/">Volver</a>
+      </body>
+    </html>
+  `);
 });
 
 const port = Number(process.env.PORT ?? 8000);
